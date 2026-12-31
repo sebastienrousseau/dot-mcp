@@ -10,6 +10,31 @@ stdout carries protocol frames and nothing else. Every diagnostic goes to
 stderr, because one stray byte on stdout desynchronises the client's
 frame reader for the rest of the session.
 
+## Install
+
+With [dotfiles](https://github.com/sebastienrousseau/dotfiles) it is there already: `dot` installs the version it was tested with, after checking its signature. By itself, on macOS, Linux or Windows:
+
+```sh
+version=0.2.583 system=linux-amd64 # or linux-arm64, darwin-amd64, darwin-arm64, windows-amd64, windows-arm64
+gh release download "v$version" --repo sebastienrousseau/dot-mcp \
+  --pattern "dot-mcp-$version-$system.tar.gz" --pattern 'SHA256SUMS*'
+```
+
+## Check a Release
+
+Before you unpack it. The first line checks who signed the checksums, the second your archive:
+
+```sh
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity "https://github.com/sebastienrousseau/dot-mcp/.github/workflows/release.yml@refs/tags/v$version" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
+mkdir -p ~/.local/bin && tar -xzf "dot-mcp-$version-$system.tar.gz" -C ~/.local/bin dot-mcp
+mkdir -p ~/.local/share/man/man1 && tar -xzf "dot-mcp-$version-$system.tar.gz" -C ~/.local/share/man/man1 dot-mcp.1
+```
+
+`gh attestation verify dot-mcp-*.tar.gz --repo sebastienrousseau/dot-mcp` says which commit and workflow made it.
+
 ## Wiring it into a client
 
 ```json
@@ -87,7 +112,7 @@ Go MSRV: **1.26** (`go.mod`), standard library only. Everything below
 runs from this directory.
 
 ```bash
-go build -o ~/.local/bin/dot-mcp .    # build the binary chezmoi deploys
+go build -o ~/.local/bin/dot-mcp .    # build it
 go test ./...                         # unit, e2e, example + fuzz-corpus replay
 go test -race -count=3 ./...
 go test -coverprofile=cov.out ./... && go tool cover -func=cov.out | tail -1   # gate: >= 98%
@@ -107,3 +132,11 @@ printf '%s\n' \
 `TestEndToEndProtocolExchange` does the same thing against the compiled
 binary over real pipes; unit tests prove the handlers behave, only that
 one proves the process speaks the protocol.
+
+## More
+
+[Development](DEVELOPMENT.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Governance](GOVERNANCE.md)
+
+## Licence
+
+Apache-2.0 OR MIT, at your option.

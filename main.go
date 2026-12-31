@@ -30,9 +30,9 @@ import (
 
 // version is the dot-mcp release string, reported as serverInfo.version. The
 // build sets it to the framework version in defaults/.chezmoidata.toml with
-// -ldflags "-X main.version=<version>" (.chezmoitemplates/go-build-command);
+// -ldflags "-X main.version=<version>" (scripts/build.sh);
 // .well-known/mcp/server-card.json carries the same version, which
-// TestServerCardMatchesFrameworkVersion checks. Unset, it is "dev".
+// TestServerCardMatchesTheVersion checks. Unset, it is "dev".
 var version = "dev"
 
 // usage is what --help prints.

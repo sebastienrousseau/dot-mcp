@@ -5,7 +5,6 @@ package main
 import (
 	"errors"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -87,20 +86,18 @@ func TestMainExitsWithTheDispatchCode(t *testing.T) {
 }
 
 // TestVersionIsSemver pins the shape of the release string that reaches
-// clients through initialize: the build injects dotfiles_version from
-// defaults/.chezmoidata.toml, which must be a bare semver; a binary built
-// without it says "dev".
+// clients through initialize: the build injects the file
+// VERSION, which must be a bare semver; a binary built without it says "dev".
 func TestVersionIsSemver(t *testing.T) {
 	semver := regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 	if version != "dev" && !semver.MatchString(version) {
 		t.Fatalf("version = %q, want \"dev\" or a bare semver", version)
 	}
-	data, err := os.ReadFile(filepath.Join(repoRootFromTest(t), "defaults", ".chezmoidata.toml"))
+	data, err := os.ReadFile("VERSION")
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := regexp.MustCompile(`(?m)^dotfiles_version = "([^"]+)"`).FindSubmatch(data)
-	if m == nil || !semver.Match(m[1]) {
-		t.Fatalf("dotfiles_version, which the build injects, is not a bare semver: %q", m)
+	if !semver.MatchString(strings.TrimSpace(string(data))) {
+		t.Fatalf("VERSION, which the build injects, is not a bare semver: %q", data)
 	}
 }
